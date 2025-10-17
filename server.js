@@ -1,39 +1,42 @@
-// server.js
 import express from "express";
+import cors from "cors";
+import morgan from "morgan";
 import dotenv from "dotenv";
-import mongoose from "mongoose";
-import projectRoutes from "./backend/routes/projectRoutes.js";
+import { connectDB } from "./backend/config/db.js";
+
+// 👇 match your plural route file names
 import contactRoutes from "./backend/routes/contactRoutes.js";
+import projectRoutes from "./backend/routes/projectRoutes.js";
 import qualificationRoutes from "./backend/routes/qualificationRoutes.js";
 import userRoutes from "./backend/routes/userRoutes.js";
 
 dotenv.config();
-
-// Initialize app
 const app = express();
 
-// Middleware
+app.use(cors());
 app.use(express.json());
+app.use(morgan("dev"));
 
-// Register routes
-app.use("/api/projects", projectRoutes);
-app.use("/api/contacts", contactRoutes);
-app.use("/api/qualifications", qualificationRoutes);
+// test message
+app.get("/", (req, res) => {
+  res.send("COMP229 Portfolio Backend is running ✅");
+});
+
+// 👇 you can keep URLs singular or plural, your choice — here’s the singular version:
+app.use("/api/contact", contactRoutes);
+app.use("/api/project", projectRoutes);
+app.use("/api/qualification", qualificationRoutes);
 app.use("/api/users", userRoutes);
 
-// Default route
-app.get("/", (req, res) => {
-  res.send("✔️ Portfolio Backend Server is running. Visit /api to explore.");
-});
+const port = process.env.PORT || 3000;
 
-// MongoDB connection
-mongoose
-  .connect(process.env.MONGODB_URI)
-  .then(() => console.log("✅ MongoDB connected"))
-  .catch((err) => console.error("❌ MongoDB connection error:", err));
-
-// Start server
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`🚀 Server running at http://localhost:${PORT}`);
-});
+connectDB()
+  .then(() => {
+    app.listen(port, () => {
+      console.log(`✅ MongoDB connected & server running on http://localhost:${port}`);
+    });
+  })
+  .catch((err) => {
+    console.error("❌ DB connection failed:", err.message);
+    process.exit(1);
+  });

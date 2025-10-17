@@ -1,24 +1,20 @@
-// backend/routes/contactRoutes.js
-import express from "express";
+import { Router } from "express";
 import {
   getContacts,
   getContactById,
-  addContact,
+  createContact,
   updateContact,
   deleteContact,
   deleteAllContacts,
 } from "../controllers/contactController.js";
 
-const router = express.Router();
+const router = Router();
 
-router.route("/")
-  .get(getContacts)        // GET /api/contacts
-  .post(addContact)        // POST /api/contacts
-  .delete(deleteAllContacts); // DELETE /api/contacts
-
-router.route("/:id")
-  .get(getContactById)     // GET /api/contacts/:id
-  .put(updateContact)      // PUT /api/contacts/:id
-  .delete(deleteContact);  // DELETE /api/contacts/:id
+router.get("/", getContacts);
+router.get("/:id", getContactById);
+router.post("/", createContact);
+router.put("/:id", updateContact);
+router.delete("/:id", deleteContact);
+router.delete("/", deleteAllContacts);
 
 export default router;
